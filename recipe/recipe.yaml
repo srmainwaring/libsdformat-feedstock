@@ -7,6 +7,11 @@ context:
   name: ${{ repo_name }}
   cxx_name: ${{ "lib" + name }}
   python_name: ${{ name + "-python" }}
+  python_min: "3.12"
+  python_max: "3.13"
+  # osx-arm64
+  tinyxml2_version: ">=11.0.0,<11.1.0a0"
+  urdfdom_version: ">=5.1.0,<5.2.0a0"
 
 recipe:
   name: ${{ name }}
@@ -17,7 +22,7 @@ source:
     sha256: 4fac898700afb2953af5f8ac6b0221e4d9bc1e460aac6d4b7a5c3699c456126c
 
 build:
-  number: 1
+  number: 0
 
 outputs:
   - package:
@@ -32,20 +37,20 @@ outputs:
       build:
         - ${{ compiler('cxx') }}
         - ${{ compiler('c') }}
-        - ${{ stdlib("c") }}
+        #- ${{ stdlib("c") }}
         - if: not win
           then:
             - ninja
         - cmake
         - pkg-config
-        - python
+        - python >=${{ python_min }},<${{ python_max }}
       host:
         - libgz-cmake
         - libgz-math
         - libgz-tools
         - libgz-utils
-        - urdfdom
-        - tinyxml2
+        - urdfdom ${{ urdfdom_version }}
+        - tinyxml2 ${{ tinyxml2_version }}
         - if: win
           then:
             - dlfcn-win32
@@ -84,21 +89,21 @@ outputs:
     requirements:
       build:
         - ${{ compiler('c') }}
-        - ${{ stdlib("c") }}
+        #- ${{ stdlib("c") }}
         - ${{ compiler('cxx') }}
         - ninja
         - cmake
         - pkg-config
         - if: build_platform != target_platform
           then:
-            - python
+            - python >=${{ python_min }},<${{ python_max }}
             - cross-python_${{ target_platform }}
             - pybind11
             - pybind11-abi
             - pytest
       host:
         - ${{ pin_subpackage(cxx_name, exact=True) }}
-        - python
+        - python >=${{ python_min }},<${{ python_max }}
         - pybind11
         - pybind11-abi
         - pytest
@@ -108,7 +113,7 @@ outputs:
         - gz-math 9.*
       run:
         - ${{ pin_subpackage(cxx_name, exact=True) }}
-        - python
+        - python >=${{ python_min }}
         - gz-math-python 9.*
         # Ensure that gz-math-python and libgz-math have consistency version
         - gz-math 9.*
