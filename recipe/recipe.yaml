@@ -7,11 +7,6 @@ context:
   name: ${{ repo_name }}
   cxx_name: ${{ "lib" + name }}
   python_name: ${{ name + "-python" }}
-  python_min: "3.12"
-  python_max: "3.13"
-  # osx-arm64
-  tinyxml2_version: ">=11.0.0,<11.1.0a0"
-  urdfdom_version: ">=5.1.0,<5.2.0a0"
 
 recipe:
   name: ${{ name }}
@@ -37,20 +32,20 @@ outputs:
       build:
         - ${{ compiler('cxx') }}
         - ${{ compiler('c') }}
-        #- ${{ stdlib("c") }}
+        - ${{ stdlib("c") }}
         - if: not win
           then:
             - ninja
         - cmake
         - pkg-config
-        - python >=${{ python_min }},<${{ python_max }}
+        - python
       host:
         - libgz-cmake
         - libgz-math
         - libgz-tools
         - libgz-utils
-        - urdfdom ${{ urdfdom_version }}
-        - tinyxml2 ${{ tinyxml2_version }}
+        - urdfdom
+        - tinyxml2
         - if: win
           then:
             - dlfcn-win32
@@ -89,21 +84,21 @@ outputs:
     requirements:
       build:
         - ${{ compiler('c') }}
-        #- ${{ stdlib("c") }}
+        - ${{ stdlib("c") }}
         - ${{ compiler('cxx') }}
         - ninja
         - cmake
         - pkg-config
         - if: build_platform != target_platform
           then:
-            - python >=${{ python_min }},<${{ python_max }}
+            - python
             - cross-python_${{ target_platform }}
             - pybind11
             - pybind11-abi
             - pytest
       host:
         - ${{ pin_subpackage(cxx_name, exact=True) }}
-        - python >=${{ python_min }},<${{ python_max }}
+        - python
         - pybind11
         - pybind11-abi
         - pytest
@@ -113,7 +108,7 @@ outputs:
         - gz-math 9.*
       run:
         - ${{ pin_subpackage(cxx_name, exact=True) }}
-        - python >=${{ python_min }}
+        - python
         - gz-math-python 9.*
         # Ensure that gz-math-python and libgz-math have consistency version
         - gz-math 9.*
